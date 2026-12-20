@@ -1239,8 +1239,15 @@ int GUIAction::refreshsizes(std::string arg __unused)
 	operation_start("Refreshing Sizes");
 	if (simulate) {
 		simulate_progress_bar();
-	} else
+	} else {
+#ifdef TW_DATA_WALK_ON_DEMAND
+		TWPartition::Full_Data_Walk = true;
+#endif
 		PartitionManager.Update_System_Details();
+#ifdef TW_DATA_WALK_ON_DEMAND
+		TWPartition::Full_Data_Walk = false;
+#endif
+	}
 	operation_end(0);
 	return 0;
 }

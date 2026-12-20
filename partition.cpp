@@ -3059,6 +3059,8 @@ bool TWPartition::Restore_Image(PartitionSettings *part_settings) {
 	return true;
 }
 
+bool TWPartition::Full_Data_Walk = false;
+
 bool TWPartition::Update_Size(bool Display_Error) {
 	bool ret = false, Was_Already_Mounted = false, ro = false;
 
@@ -3098,6 +3100,11 @@ bool TWPartition::Update_Size(bool Display_Error) {
 
 	if (Has_Data_Media) {
 		if (Mount(Display_Error)) {
+#ifdef TW_DATA_WALK_ON_DEMAND
+			// With TW_DATA_WALK_ON_DEMAND, only walk every file in /data when
+			// explicitly requested; otherwise Used/Backup_Size keep the statfs values
+			if (Full_Data_Walk)
+#endif
 			Used = backup_exclusions.Get_Folder_Size(Mount_Point);
 			Backup_Size = Used;
 			int bak = (int)(Used / 1048576LLU);
