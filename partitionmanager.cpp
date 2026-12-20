@@ -1090,7 +1090,14 @@ int TWPartitionManager::Run_Backup(bool adbbackup) {
 	part_settings.adbbackup = adbbackup;
 	time(&total_start);
 
+#ifdef TW_DATA_WALK_ON_DEMAND
+	// Need exact /data backup size before a backup starts
+	TWPartition::Full_Data_Walk = true;
+#endif
 	Update_System_Details();
+#ifdef TW_DATA_WALK_ON_DEMAND
+	TWPartition::Full_Data_Walk = false;
+#endif
 
 	if (!Mount_Current_Storage(true))
 		return false;
